@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page Pembayaran - Demo Pakasir</title>
+    <style>
+        /* --- CSS Dasar --- */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .price {
+            font-size: 40px;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 30px;
+        }
+
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        #payButton {
+            background-color: #28a745;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+
+        #payButton:hover {
+            background-color: #218838;
+        }
+
+        .alert-box {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="alert-box">
+            **Mode Demo/Lokal:** Proses pembuatan transaksi di bawah ini hanyalah simulasi, BUKAN panggilan API asli Pakasir.
+        </div>
+        <h1>Beli Produk Premium</h1>
+        <p class="price">Rp 150.000</p>
+        
+        <p class="description">
+            Dapatkan akses penuh ke semua fitur Pro kami, termasuk:
+            <ul>
+                <li>Akses tak terbatas ke konten eksklusif.</li>
+                <li>Dukungan prioritas 24/7.</li>
+            </ul>
+        </p>
+
+        <button id="payButton">Lanjutkan ke Pembayaran</button>
+
+        <p style="margin-top: 20px; font-size: 12px; color: #999;">
+            Pembayaran diproses (Simulasi) melalui Pakasir.
+        </p>
+    </div>
+
+    <script>
+        // --- 1. SIMULASI FUNGSI BACKEND (Di dunia nyata, kode ini TIDAK BOLEH ada di sini) ---
+        
+        // Ganti dengan Secret Key ASLI Anda (HANYA UNTUK SIMULASI LOKAL!)
+        const PAKASIR_SECRET_KEY = 'demo-secret-key-12345'; 
+        const PAKASIR_API_URL = 'https://api.pakasir.com/v1/payment/create'; 
+
+        /**
+         * Fungsi yang mensimulasikan panggilan API ke Pakasir dari Sisi Server.
+         * Di produksi, fungsi ini dieksekusi di server (Node.js/Python/PHP)
+         */
+        function createPakasirTransaction(transactionData) {
+            console.log("SIMULASI BACKEND: Membuat Transaksi Pakasir...");
+            
+            // 1. Validasi Data
+            if (!transactionData.amount || !transactionData.order_id) {
+                return { success: false, message: "Data transaksi tidak lengkap." };
+            }
+
+            // 2. Simulasi Panggilan API ke Pakasir (di dunia nyata menggunakan fetch/curl di server)
+            // Di sini kita hanya membuat respons tiruan
+            
+            const transaction_id = 'TRX-' + Date.now();
+            const redirect_url = 'https://demo.pakasir.com/checkout/' + transaction_id + '?amount=' + transactionData.amount;
+            
+            // 3. Mengembalikan respons seolah-olah dari Pakasir
+            return {
+                success: true,
+                message: "Transaksi berhasil dibuat",
+                transaction_id: transaction_id,
+                redirect_url: redirect_url // Link yang harus di-redirect oleh frontend
+            };
+        }
+
+
+        // --- 2. LOGIKA FRONTEND (Yang sebenarnya terjadi di browser) ---
+
+        document.getElementById('payButton').addEventListener('click', function() {
+            
+            document.getElementById('payButton').disabled = true;
+            document.getElementById('payButton').textContent = 'Memproses...';
+
+            // Data yang dikirim dari Frontend ke (Simulasi) Backend
+            const dataToSendToBackend = {
+                product: 'Produk Premium XYZ',
+                amount: 150000,
+                order_id: 'ORD-' + Math.floor(Math.random() * 100000), // ID unik
+                customer_email: 'user@example.com'
+            };
+
+            // ----------------------------------------------------
+            // DI SINI ADALAH TEMPAT DIMANA FRONTEND MEMANGGIL BACKEND
+            // Karena ini demo 1 file, kita panggil fungsi simulasi langsung
+            // ----------------------------------------------------
+            
+            // SIMULASI PANGGILAN SERVER:
+            const pakasirResponse = createPakasirTransaction(dataToSendToBackend);
+            
+            if (pakasirResponse.success) {
+                console.log("Frontend menerima link redirect. Mengalihkan...");
+                // **PENGALIHAN KRITIS:** Arahkan pengguna ke halaman pembayaran Pakasir
+                alert("Mengalihkan ke halaman pembayaran Pakasir...");
+                window.location.href = pakasirResponse.redirect_url; 
+
+            } else {
+                alert('Gagal membuat transaksi: ' + pakasirResponse.message);
+                document.getElementById('payButton').disabled = false;
+                document.getElementById('payButton').textContent = 'Lanjutkan ke Pembayaran';
+            }
+        });
+    </script>
+</body>
+</html>
